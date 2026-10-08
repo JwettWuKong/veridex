@@ -8,7 +8,11 @@ shipped.
 
 ---
 
-## 2026-10-08 — Revised tokenomics idea (market cap / coin supply)
+## 2026-10-08 — Revised tokenomics idea (market cap / coin supply) — ❌ DISREGARDED
+
+**Status: considered and rejected (2026-10-08). Keeping the shipped Phase 2
+model as-is.** Recorded here so the reasoning isn't lost if this comes up
+again.
 
 Raw idea, as given:
 
@@ -33,22 +37,37 @@ addition:
   the token (`supply = 1000 + total qty purchased`). Vote counts don't
   currently affect supply at all.
 
-### Open questions this idea raises (not yet resolved — for a future brainstorming pass)
+### Why it was rejected
 
-- Is "number of people that upvoted" unique upvoters, or the total upvote
-  count (same thing today since one vote per person is already enforced)?
-- Does vote-based supply apply only to the *initial* supply at the moment
-  of tokenization, or does supply keep growing as more votes come in after
-  that (would that also mean selling/diluting existing holders)?
-- Does this replace the existing bonding-curve purchase-based supply model
-  entirely, or sit alongside it (e.g., initial supply from votes, then
-  still grows from purchases afterward)?
-- Does "market cap" here mean the trigger/eligibility check (replacing or
-  supplementing the 4-gate + 100-vote-quorum system), or literally the
-  dollar market cap figure (price × supply) shown in the UI?
-- Downvotes currently represent *disputes* (used to penalize trust score)
-  — folding them into coin supply alongside upvotes would mean a
-  heavily-disputed post could end up with a *larger* supply, which seems
-  worth sanity-checking against the intent before building it.
+- **Breaks the pay-to-mint invariant.** Today, supply only grows when
+  someone pays the bonding-curve price for it — every unit of supply
+  corresponds to real money committed, which is what makes price mean
+  anything. Vote-based supply would mint for free, with no payment event —
+  either the price formula stops meaning what it currently means, or
+  existing holders get silently diluted every time someone else votes,
+  with zero economic action of their own.
+- **Downvotes increasing supply is backwards.** Disputes/downvotes
+  currently exist to *lower* trust score — a signal the post might be
+  wrong or low-quality. Folding them into supply means a heavily-disputed,
+  possibly-bad post ends up with *more* tokens, rewarding controversy over
+  quality.
+- **Reopens the exact gaming hole the current design closes.** The app's
+  own copy says it plainly: "This AND-gate design means you cannot game
+  any single metric in isolation." Four independent, expensive-to-fake
+  gates plus a separate 100-vote/66%-yes community vote exist specifically
+  so nobody can just farm upvotes (including via sockpuppets) to tokenize
+  or inflate a post. Market cap tied to upvoter count alone collapses that
+  back to one gameable number.
+- **Would be a step backward on the project's actual mission.** This
+  multi-phase effort has been about replacing fake numbers with real,
+  earned ones. Vote-count-based supply isn't earned by anyone — it's a
+  relabeled vote tally, closer to the kind of "prop number" being
+  eliminated, not further from it.
 
-Needs a real brainstorming session before this becomes a spec.
+If the underlying motivation resurfaces (e.g. "popularity should visibly
+matter more"), note that it already does, indirectly: a genuinely popular/
+trusted post is the one that clears the gates and gets voted to tokenize,
+and *then* real demand (purchases) drives its price and supply up — that's
+popularity mattering through real capital, not a free mint. A future idea
+in that spirit would need to preserve pay-to-mint and the AND-gate
+resistance to single-metric gaming to be worth revisiting.
