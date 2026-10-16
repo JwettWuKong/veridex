@@ -2628,6 +2628,23 @@ export default function Veridax() {
         @keyframes numtick{0%{opacity:.4;transform:translateY(-3px)}100%{opacity:1;transform:none}}
         @keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
         button{transition:all .2s}
+
+        /* Universal hover/press feedback for every clickable element.
+           Inline styles can't express :hover/:active directly, so this
+           targets anything with "cursor: pointer" in its rendered style
+           attribute (React serializes style objects to exactly that
+           substring) rather than hand-wiring onMouseEnter/onMouseLeave
+           on every one of them — covers existing elements and any new
+           ones added later, for free. Disabled controls correctly fall
+           through untouched, since their cursor is conditionally
+           "not-allowed" rather than "pointer" in that state. */
+        [style*="cursor: pointer"]{transition:filter .18s ease,transform .12s ease}
+        [style*="cursor: pointer"]:hover{filter:brightness(1.15)}
+        [style*="cursor: pointer"]:active{filter:brightness(.92);transform:scale(.97)}
+        @media (prefers-reduced-motion: reduce){
+          [style*="cursor: pointer"]{transition:none}
+          [style*="cursor: pointer"]:hover,[style*="cursor: pointer"]:active{transform:none}
+        }
       `}</style>
 
       {/* STATUS BAR */}
