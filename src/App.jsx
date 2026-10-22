@@ -268,6 +268,20 @@ function useInView(threshold = 0.15) {
   return [setNode, inView];
 }
 
+// Wraps any element so it fades/slides in the first time it scrolls into
+// view, instead of all at once on mount — useful for lists where mount-time
+// stagger (e.g. Discover's post grid) would otherwise animate items that
+// are still off-screen below the fold. `delay` staggers a row of these
+// relative to each other (e.g. Market's token rows).
+function RevealOnScroll({ children, delay = 0, as: As = "div", ...rest }) {
+  const [ref, inView] = useInView();
+  return (
+    <As ref={ref} className={`vdx-reveal${inView ? " vdx-in" : ""}`} style={{ "--d": `${delay}ms` }} {...rest}>
+      {children}
+    </As>
+  );
+}
+
 function NetCanvas({ h = 130 }) {
   const ref = useRef(null);
   const animRef = useRef(null);
@@ -2661,7 +2675,7 @@ export default function Veridax() {
         /* Scroll-triggered reveal: starts hidden/offset, a tiny
            IntersectionObserver hook (useInView, below) adds .vdx-in once the
            element enters the viewport. */
-        .vdx-reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+        .vdx-reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;transition-delay:var(--d,0ms)}
         .vdx-reveal.vdx-in{opacity:1;transform:none}
 
         @media (prefers-reduced-motion: reduce){
@@ -2681,10 +2695,17 @@ export default function Veridax() {
            "not-allowed" rather than "pointer" in that state. */
         [style*="cursor: pointer"]{transition:filter .18s ease,transform .12s ease}
         [style*="cursor: pointer"]:hover{filter:brightness(1.15)}
-        [style*="cursor: pointer"]:active{filter:brightness(.92);transform:scale(.97)}
+        /* transform here needs !important: a few cards (PostCard) already
+           set their own inline transform for a hover lift, and a plain
+           inline style always beats a plain stylesheet rule regardless of
+           selector — without !important this press-squash would silently
+           never apply on exactly the elements with the nicest hover
+           treatment already built. It correctly relaxes back to that
+           component's own hover transform the instant the press ends. */
+        [style*="cursor: pointer"]:active{filter:brightness(.92);transform:scale(.97)!important}
         @media (prefers-reduced-motion: reduce){
           [style*="cursor: pointer"]{transition:none}
-          [style*="cursor: pointer"]:hover,[style*="cursor: pointer"]:active{transform:none}
+          [style*="cursor: pointer"]:hover,[style*="cursor: pointer"]:active{transform:none!important}
         }
       `}</style>
 
@@ -3154,21 +3175,23 @@ export default function Veridax() {
                   {["KNOWLEDGE ASSET","PRICE","24H","AUTHOR RATE","ACTION"].map(h => <div key={h}>{h}</div>)}
                 </div>
                 {tokens.map((t, i) => (
-                  <div key={i} onClick={() => setBuyTokenSym(t.sym)} style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",padding:"13px 16px",borderBottom:`1px solid ${C.shadow}`,alignItems:"center",transition:"background .2s",cursor:"pointer"}}
-                    onMouseEnter={e => e.currentTarget.style.background=C.wood}
-                    onMouseLeave={e => e.currentTarget.style.background="transparent"}>
-                    <div style={{display:"flex",alignItems:"center",gap:9}}>
-                      <div style={{width:7,height:7,borderRadius:"50%",background:t.col,boxShadow:`0 0 7px ${t.col}`,flexShrink:0}}/>
-                      <div>
-                        <div style={{fontSize:11,fontFamily:"monospace",color:t.col,fontWeight:700}}>⬡ {t.sym}</div>
-                        <div style={{fontSize:9,color:C.dust}}>{t.name.length>38?t.name.slice(0,38)+"…":t.name}</div>
+                  <RevealOnScroll key={i} delay={(i % 6) * 60}>
+                    <div onClick={() => setBuyTokenSym(t.sym)} style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr 1fr",padding:"13px 16px",borderBottom:`1px solid ${C.shadow}`,alignItems:"center",transition:"background .2s",cursor:"pointer"}}
+                      onMouseEnter={e => e.currentTarget.style.background=C.wood}
+                      onMouseLeave={e => e.currentTarget.style.background="transparent"}>
+                      <div style={{display:"flex",alignItems:"center",gap:9}}>
+                        <div style={{width:7,height:7,borderRadius:"50%",background:t.col,boxShadow:`0 0 7px ${t.col}`,flexShrink:0}}/>
+                        <div>
+                          <div style={{fontSize:11,fontFamily:"monospace",color:t.col,fontWeight:700}}>⬡ {t.sym}</div>
+                          <div style={{fontSize:9,color:C.dust}}>{t.name.length>38?t.name.slice(0,38)+"…":t.name}</div>
+                        </div>
                       </div>
+                      <div style={{fontSize:12,fontFamily:"monospace",color:C.parch,fontWeight:700}}>${t.price.toFixed(2)}</div>
+                      <div style={{fontSize:11,fontFamily:"monospace",color:t.ch>0?C.sprout:C.bloom}}>{t.ch>0?"+":""}{t.ch}%</div>
+                      <div style={{fontSize:9,fontFamily:"monospace",color:C.amber}}>{t.commission}%</div>
+                      <button onClick={() => setBuyTokenSym(t.sym)} style={{fontSize:8,fontFamily:"monospace",color:C.amber,background:C.amberD,border:`1px solid ${C.amber}30`,borderRadius:6,padding:"4px 9px",cursor:"pointer",letterSpacing:1}}>BUY</button>
                     </div>
-                    <div style={{fontSize:12,fontFamily:"monospace",color:C.parch,fontWeight:700}}>${t.price.toFixed(2)}</div>
-                    <div style={{fontSize:11,fontFamily:"monospace",color:t.ch>0?C.sprout:C.bloom}}>{t.ch>0?"+":""}{t.ch}%</div>
-                    <div style={{fontSize:9,fontFamily:"monospace",color:C.amber}}>{t.commission}%</div>
-                    <button onClick={() => setBuyTokenSym(t.sym)} style={{fontSize:8,fontFamily:"monospace",color:C.amber,background:C.amberD,border:`1px solid ${C.amber}30`,borderRadius:6,padding:"4px 9px",cursor:"pointer",letterSpacing:1}}>BUY</button>
-                  </div>
+                  </RevealOnScroll>
                 ))}
               </div>
             )}
