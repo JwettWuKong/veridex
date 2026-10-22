@@ -452,8 +452,8 @@ function PostDetailModal({ post, votes, disputes, user, onClose, onValidate, onT
   const maxCluster = votes ? Math.max(...Object.values(votes), 1) : 1;
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${post.color}44`,borderRadius:20,padding:28,maxWidth:600,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e=>e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${post.color}44`,borderRadius:20,padding:28,maxWidth:600,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${post.color},${post.color}22,transparent)`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10}}>✕</button>
 
@@ -775,8 +775,8 @@ function JoinModal({ onClose, onJoin, onSwitchToLogin }) {
   );
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e => e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:430,width:"100%",position:"relative",maxHeight:"90vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e => e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:430,width:"100%",position:"relative",maxHeight:"90vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.amber},${C.vine})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10,zIndex:1}}>✕</button>
 
@@ -1007,8 +1007,8 @@ function LoginModal({ onClose, onLogin, onSwitchToJoin }) {
   };
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e => e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:400,width:"100%",position:"relative"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e => e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:400,width:"100%",position:"relative"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.amber},${C.vine})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10,zIndex:1}}>✕</button>
         <h2 style={{fontFamily:"'Palatino Linotype',serif",fontSize:19,color:C.parch,marginBottom:6}}>Welcome back.</h2>
@@ -1222,8 +1222,14 @@ function DashboardSidebar({ user, posts, portfolio, tokens, userVotes, postVotes
           ))}
         </div>
 
-        {/* Scrollable tab content */}
-        <div style={{flex:1,overflowY:"auto",padding:"16px 24px"}}>
+        {/* Scrollable tab content — keyed by tab so switching tabs always
+            forces a fresh mount of this container, replaying the fade
+            below (no per-branch wiring needed across the five tabs' very
+            different ternary/direct-render shapes). No component state
+            lives inside this subtree — the wallet/account forms are all
+            controlled by state on DashboardSidebar itself — so remounting
+            the DOM here loses nothing. */}
+        <div key={tab} className="vdx-stagger" style={{flex:1,overflowY:"auto",padding:"16px 24px"}}>
 
           {/* MY WORKS */}
           {tab === "works" && (myPosts.length === 0 ? (
@@ -1613,8 +1619,8 @@ function PublishModal({ user, onClose, onPublish }) {
   );
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e => e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:520,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000cc",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e => e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:520,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.amber},${C.vine})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10,zIndex:1}}>✕</button>
 
@@ -1829,8 +1835,8 @@ function TokenizeModal({ post, votes, disputes, yesVotes, noVotes, hasVoted, isT
   };
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e => e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:500,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e => e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:500,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.amber},${C.copper})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10}}>✕</button>
 
@@ -1987,8 +1993,8 @@ function ValidationModal({ post, votes, disputes, user, hasVoted, onClose, onVot
   const repWeight = user?.credentials?.length > 0 ? "0.4×" : user ? "0.05×" : null;
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e => e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.sky}44`,borderRadius:20,padding:28,maxWidth:500,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e => e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.sky}44`,borderRadius:20,padding:28,maxWidth:500,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.sky},${C.sprout})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10}}>✕</button>
 
@@ -2166,8 +2172,8 @@ function BuyModal({ token, user, balance, onClose, onBought, onNeedDeposit }) {
   };
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${token.col}44`,borderRadius:20,padding:28,maxWidth:460,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e=>e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${token.col}44`,borderRadius:20,padding:28,maxWidth:460,width:"100%",position:"relative",maxHeight:"92vh",overflowY:"auto"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${token.col},${C.copper})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10}}>✕</button>
 
@@ -2335,8 +2341,8 @@ function ProposeCategoryModal({ user, onClose }) {
   };
 
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:460,width:"100%",position:"relative"}}>
+    <div onClick={onClose} className="vdx-modal-backdrop" style={{position:"fixed",inset:0,background:"#000000d0",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div onClick={e=>e.stopPropagation()} className="vdx-modal-card" style={{background:`linear-gradient(160deg,${C.earth},${C.bark})`,border:`1px solid ${C.amber}44`,borderRadius:20,padding:28,maxWidth:460,width:"100%",position:"relative"}}>
         <div style={{height:2,background:`linear-gradient(90deg,${C.amber},${C.vine})`,borderRadius:2,marginBottom:18}}/>
         <button onClick={onClose} style={{position:"absolute",top:15,right:15,background:"transparent",border:`1px solid ${C.shadow}`,color:C.dust,borderRadius:7,padding:"4px 9px",cursor:"pointer",fontFamily:"monospace",fontSize:10}}>✕</button>
 
@@ -2678,10 +2684,21 @@ export default function Veridax() {
         .vdx-reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;transition-delay:var(--d,0ms)}
         .vdx-reveal.vdx-in{opacity:1;transform:none}
 
+        /* Consistent modal entrance — most modals popped in with zero
+           transition at all before this; the backdrop fades, the card
+           fades/scales/lifts in slightly faster so it doesn't lag behind
+           its own backdrop. Applied to every full-screen modal pair except
+           DashboardSidebar, which already has its own slide-in treatment. */
+        @keyframes vdxModalBackdropIn{from{opacity:0}to{opacity:1}}
+        @keyframes vdxModalCardIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+        .vdx-modal-backdrop{animation:vdxModalBackdropIn .18s ease both}
+        .vdx-modal-card{animation:vdxModalCardIn .22s cubic-bezier(.22,.68,0,1.2) both}
+
         @media (prefers-reduced-motion: reduce){
           .vdx-stagger{animation-delay:0ms!important;animation-duration:.01ms!important}
           [style*="animation: drift"]{animation:none!important}
           .vdx-reveal{transition:none}
+          .vdx-modal-backdrop,.vdx-modal-card{animation-duration:.01ms!important}
         }
 
         /* Universal hover/press feedback for every clickable element.
