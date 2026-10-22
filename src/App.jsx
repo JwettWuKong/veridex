@@ -126,6 +126,25 @@ const CATS = [
   {id:"regen", name:"Regenerative Systems",   icon:"♻", color:"#3a7a28"},
 ];
 
+// Major limbs for the knowledge tree (homepage) — the same grouping
+// already implicit in CATS's own comments above, made explicit and
+// additive rather than changing CATS's shape (CATS is used in many other
+// places as a flat list; this mirrors it rather than touching it).
+const CAT_GROUPS = [
+  { name:"Flagship",                    ids:["psh"] },
+  { name:"Life Sciences",               ids:["med","neuro","bio","gen","micro","immun","pharm","bioch","physio","epid","onco","viro","eco","evobio"] },
+  { name:"Physical Sciences",           ids:["phys","chem","astro","astroph","cosmo","geoph","mat","opt","qc","nuke","math"] },
+  { name:"Earth & Environment",         ids:["clim","envs","ocean","geo","atmo","hydro","consb"] },
+  { name:"Engineering & Technology",    ids:["eng","ai","robo","cyber","cs","ee","me","ce","aero","biomed","cheme","nano","energy","tele","space","ds"] },
+  { name:"Social Sciences",             ids:["econ","poli","socio","anth","arch","psych","behav","crim","demo"] },
+  { name:"Humanities",                  ids:["phil","ethics","hist","ling","lit","cult","relig"] },
+  { name:"Agriculture & Food",          ids:["agri","foods","nutr","hort","aqua"] },
+  { name:"Arts, Architecture & Design", ids:["archt","urban","design","music","visart","film"] },
+  { name:"Health & Wellness",           ids:["mhealth","pubh","sport","vet","long"] },
+  { name:"Governance & Society",        ids:["edu","law","soc","hr","intrel","polpol"] },
+  { name:"Emerging Fields",             ids:["consci","cogn","synbio","sysbio","comp","crypt","oceant","regen"] },
+];
+
 function bondingPrice(supply) {
   return 0.001 * Math.pow(Math.max(supply, 0), 1.38);
 }
@@ -279,6 +298,74 @@ function RevealOnScroll({ children, delay = 0, as: As = "div", ...rest }) {
     <As ref={ref} className={`vdx-reveal${inView ? " vdx-in" : ""}`} style={{ "--d": `${delay}ms` }} {...rest}>
       {children}
     </As>
+  );
+}
+
+// Knowledge tree (homepage) — replaces the flat category grid. Each of the
+// 12 CAT_GROUPS is a limb fanning from a shared trunk; each domain within
+// a group is a twig off that limb, ending in a node whose size/fullness
+// encodes its REAL post count (capped at 12 for the visual, not literal
+// per-post leaf icons — simpler to render well at 95 domains, and still
+// honest: a domain with 0 real posts renders as a small hollow outline,
+// not a fabricated full leaf). Every node is a real, labeled,
+// keyboard-focusable button with the exact same filter behavior as the
+// grid it replaces — this is a reskin, not a loss of function.
+function KnowledgeTree({ posts, onSelectCategory }) {
+  const W = 1400, H = 760;
+  const trunkTopX = W / 2, trunkTopY = 460;
+  const trunkBaseX = W / 2, trunkBaseY = 740;
+
+  const countByCat = {};
+  for (const p of posts) countByCat[p.cat] = (countByCat[p.cat] || 0) + 1;
+
+  const limbs = CAT_GROUPS.map((group, gi) => {
+    const angleDeg = -85 + gi * (170 / (CAT_GROUPS.length - 1));
+    const rad = (angleDeg * Math.PI) / 180;
+    const dirX = Math.sin(rad), dirY = -Math.cos(rad);
+    const perpX = Math.cos(rad), perpY = Math.sin(rad);
+    const limbLen = 70 + Math.sqrt(group.ids.length) * 36;
+    const endX = trunkTopX + dirX * limbLen, endY = trunkTopY + dirY * limbLen;
+    const cats = group.ids.map(id => CATS.find(c => c.id === id)).filter(Boolean);
+    const nodes = cats.map((cat, ci) => {
+      const t = (ci + 1) / (cats.length + 1);
+      const baseX = trunkTopX + dirX * limbLen * t, baseY = trunkTopY + dirY * limbLen * t;
+      const side = ci % 2 === 0 ? 1 : -1;
+      const stub = 24;
+      const nodeX = baseX + perpX * stub * side, nodeY = baseY + perpY * stub * side;
+      const count = countByCat[cat.name] || 0;
+      const fullness = Math.min(count, 12) / 12;
+      const r = 4 + fullness * 6;
+      return { cat, baseX, baseY, nodeX, nodeY, count, fullness, r };
+    });
+    return { group, endX, endY, nodes };
+  });
+
+  return (
+    <div style={{overflowX:"auto",paddingBottom:8}}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{display:"block",minWidth:1100}} role="group" aria-label="Knowledge domains, shown as a tree — click any branch to explore">
+        <path d={`M${trunkBaseX},${trunkBaseY} Q${trunkBaseX-14},${(trunkBaseY+trunkTopY)/2} ${trunkTopX},${trunkTopY}`} fill="none" stroke={C.copper} strokeWidth={10} strokeLinecap="round" opacity={0.5}/>
+        {limbs.map(({ group, endX, endY, nodes }) => (
+          <g key={group.name}>
+            <line x1={trunkTopX} y1={trunkTopY} x2={endX} y2={endY} stroke={C.copper} strokeWidth={3.5} strokeLinecap="round" opacity={0.4}/>
+            <text x={endX} y={endY + (endY < trunkTopY ? -8 : 16)} textAnchor="middle" fontSize={8} fontFamily="monospace" letterSpacing={0.5} fill={C.dust} style={{pointerEvents:"none"}}>
+              {group.name.toUpperCase()}
+            </text>
+            {nodes.map(({ cat, baseX, baseY, nodeX, nodeY, count, fullness, r }) => (
+              <g key={cat.id} className="vdx-tree-node" tabIndex={0} role="button"
+                aria-label={`${cat.name}${count > 0 ? ` — ${count} published work${count === 1 ? "" : "s"}` : " — no works published yet"}`}
+                onClick={() => onSelectCategory(cat)}
+                onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelectCategory(cat); } }}>
+                <line x1={baseX} y1={baseY} x2={nodeX} y2={nodeY} stroke={cat.color} strokeWidth={1.5} opacity={0.35}/>
+                <circle className="vdx-tree-ring" cx={nodeX} cy={nodeY} r={r + 6} fill="none" stroke={C.amber} strokeWidth={2} opacity={0}/>
+                <circle className="vdx-tree-leaf" cx={nodeX} cy={nodeY} r={r} fill={count > 0 ? cat.color : "none"} fillOpacity={count > 0 ? 0.28 + 0.5 * fullness : 0} stroke={cat.color} strokeWidth={count > 0 ? 0 : 1.2} strokeOpacity={0.5}/>
+                <text x={nodeX} y={nodeY + 3} textAnchor="middle" fontSize={r >= 8 ? 9 : 7} style={{pointerEvents:"none"}}>{cat.icon}</text>
+                <title>{cat.name}{count > 0 ? ` (${count})` : ""}</title>
+              </g>
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
   );
 }
 
@@ -2694,6 +2781,17 @@ export default function Veridax() {
         .vdx-modal-backdrop{animation:vdxModalBackdropIn .18s ease both}
         .vdx-modal-card{animation:vdxModalCardIn .22s cubic-bezier(.22,.68,0,1.2) both}
 
+        /* Knowledge tree nodes: deliberately NOT using cursor:"pointer" as
+           an inline style here (which would pull in the universal
+           cursor-pointer hover/press rule below) — CSS transform:scale on
+           an SVG <g> uses a different default transform-origin than HTML
+           elements and can visibly jump position on press. This class
+           handles its own hover/focus feedback instead, scoped to the
+           visible leaf circle only (brightness, no transform). */
+        .vdx-tree-node{cursor:pointer}
+        .vdx-tree-node:hover .vdx-tree-leaf,.vdx-tree-node:focus-visible .vdx-tree-leaf{filter:brightness(1.5);transition:filter .15s ease}
+        .vdx-tree-node:focus-visible .vdx-tree-ring{opacity:1}
+
         @media (prefers-reduced-motion: reduce){
           .vdx-stagger{animation-delay:0ms!important;animation-duration:.01ms!important}
           [style*="animation: drift"]{animation:none!important}
@@ -2936,29 +3034,23 @@ export default function Veridax() {
               </div>
             </div>
 
-            {/* Categories */}
+            {/* Categories — a tree: each limb a domain group, each twig a
+                real domain, each node's size/fullness a real post count. */}
             <div style={{borderTop:`1px solid ${C.shadow}`,background:C.earth,padding:"34px 24px"}}>
               <div style={{maxWidth:1160,margin:"0 auto"}}>
-                <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:19,color:C.parch,marginBottom:3}}>90+ Knowledge Domains</h2>
-                <p style={{fontSize:9,fontFamily:"monospace",color:C.dust,marginBottom:18}}>From medicine to philosophy to engineering — every field, open, censor-proof, permanently archived</p>
-                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:7}}>
-                  {CATS.map(cat => (
-                    <button key={cat.id} onClick={() => { setDiscoverFilter(cat.name); navigate("discover"); }}
-                      style={{background:cat.flagship?"#f5d06008":C.bark,border:`1px solid ${cat.flagship?"#f5d06033":C.shadow}`,borderRadius:10,padding:"10px 9px",cursor:"pointer",textAlign:"left",transition:"all .2s"}}
-                      onMouseEnter={e => { e.currentTarget.style.background=`${cat.color}10`; e.currentTarget.style.borderColor=`${cat.color}44`; }}
-                      onMouseLeave={e => { e.currentTarget.style.background=cat.flagship?"#f5d06008":C.bark; e.currentTarget.style.borderColor=cat.flagship?"#f5d06033":C.shadow; }}>
-                      <div style={{fontSize:16,marginBottom:3}}>{cat.icon}</div>
-                      <div style={{fontSize:8,fontFamily:"monospace",color:cat.color,lineHeight:1.3,letterSpacing:.4}}>{cat.name}</div>
-                    </button>
-                  ))}
+                <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",flexWrap:"wrap",gap:10,marginBottom:3}}>
+                  <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:19,color:C.parch,margin:0}}>95 Knowledge Domains</h2>
                   <button onClick={() => setShowProposecat(true)}
-                    style={{background:"transparent",border:`2px dashed ${C.shadow}`,borderRadius:10,padding:"10px",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,transition:"all .2s"}}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor=`${C.amber}55`; e.currentTarget.querySelector(".pc-icon").style.color=C.amber; e.currentTarget.querySelector(".pc-label").style.color=C.amber; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor=C.shadow+"66"; e.currentTarget.querySelector(".pc-icon").style.color=C.dust; e.currentTarget.querySelector(".pc-label").style.color=C.dust; }}>
-                    <div className="pc-icon" style={{fontSize:16,color:C.dust,transition:"color .2s"}}>✦</div>
-                    <div className="pc-label" style={{fontSize:7,fontFamily:"monospace",color:C.dust,transition:"color .2s"}}>PROPOSE</div>
+                    style={{background:"transparent",border:`1px dashed ${C.shadow}`,color:C.dust,borderRadius:20,padding:"5px 14px",fontSize:8,fontFamily:"monospace",cursor:"pointer",letterSpacing:1,transition:"all .2s"}}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor=`${C.amber}55`; e.currentTarget.style.color=C.amber; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor=C.shadow; e.currentTarget.style.color=C.dust; }}>
+                    ✦ PROPOSE A NEW DOMAIN
                   </button>
                 </div>
+                <p style={{fontSize:9,fontFamily:"monospace",color:C.dust,marginBottom:18}}>From medicine to philosophy to engineering — every field, open, censor-proof, permanently archived. Each branch fills in as real work gets published to it.</p>
+                <RevealOnScroll>
+                  <KnowledgeTree posts={posts} onSelectCategory={cat => { setDiscoverFilter(cat.name); navigate("discover"); }}/>
+                </RevealOnScroll>
               </div>
             </div>
 
