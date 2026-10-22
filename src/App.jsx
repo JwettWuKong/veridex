@@ -245,6 +245,28 @@ function commissionRate(cat) {
   return COMMISSION_RATES[cat] ?? 5;
 }
 
+// Scroll-triggered reveal: returns a callback ref to attach and whether
+// that element has entered the viewport yet. Pairs with the
+// .vdx-reveal/.vdx-in CSS classes above — once true, it stays true (no
+// re-hiding on scroll-away), so content doesn't flicker scrolling back up.
+// Deliberately a callback ref (not useRef) so the observer re-attaches
+// correctly if the underlying element unmounts and remounts later (e.g.
+// the user navigates away before it was ever visible, then comes back) —
+// a plain ref's one-time effect would otherwise watch a detached node
+// forever and the element would stay invisible for good.
+function useInView(threshold = 0.15) {
+  const [node, setNode] = useState(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    if (!node) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setInView(true); obs.disconnect(); }
+    }, { threshold });
+    obs.observe(node);
+    return () => obs.disconnect();
+  }, [node, threshold]);
+  return [setNode, inView];
+}
 
 function NetCanvas({ h = 130 }) {
   const ref = useRef(null);
@@ -2407,6 +2429,7 @@ export default function Veridax() {
   const [discoverSearch,  setDiscoverSearch]  = useState("");
   const [discoverSort,    setDiscoverSort]    = useState("newest");
   const [showProposecat,  setShowProposecat]  = useState(false);
+  const [netRef, netInView] = useInView();
 
   const { postVotes, postDisputes, userVotes, upCounts } = aggregateVotes(rawVotes, user?.id);
   const { yesCounts: tokenizeYes, noCounts: tokenizeNo, userVotes: tokenizeUserVotes } = aggregateTokenizeVotes(rawTokenizeVotes, user?.id);
@@ -2627,7 +2650,25 @@ export default function Veridax() {
         @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
         @keyframes numtick{0%{opacity:.4;transform:translateY(-3px)}100%{opacity:1;transform:none}}
         @keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes drift{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(8px,-14px) rotate(8deg)}}
         button{transition:all .2s}
+
+        /* Staggered entrance: each child of a hero/section gets the existing
+           fadein keyframe, offset by --d (set inline per element) so content
+           cascades in on mount instead of appearing as one flat block. */
+        .vdx-stagger{animation:fadein .55s ease both;animation-delay:var(--d,0ms)}
+
+        /* Scroll-triggered reveal: starts hidden/offset, a tiny
+           IntersectionObserver hook (useInView, below) adds .vdx-in once the
+           element enters the viewport. */
+        .vdx-reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+        .vdx-reveal.vdx-in{opacity:1;transform:none}
+
+        @media (prefers-reduced-motion: reduce){
+          .vdx-stagger{animation-delay:0ms!important;animation-duration:.01ms!important}
+          [style*="animation: drift"]{animation:none!important}
+          .vdx-reveal{transition:none}
+        }
 
         /* Universal hover/press feedback for every clickable element.
            Inline styles can't express :hover/:active directly, so this
@@ -2721,23 +2762,30 @@ export default function Veridax() {
           <div>
             {/* Hero */}
             <div style={{position:"relative",overflow:"hidden",padding:"62px 24px 50px",borderBottom:`1px solid ${C.shadow}`}}>
-              <div style={{position:"absolute",inset:0,backgroundImage:`radial-gradient(ellipse at 15% 70%,${C.vine}10,transparent 44%),radial-gradient(ellipse at 85% 20%,${C.amber}09,transparent 44%)`}}/>
-              <div style={{position:"absolute",inset:0,backgroundImage:`repeating-linear-gradient(0deg,transparent,transparent 59px,${C.shadow}66 59px,${C.shadow}66 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,${C.shadow}66 59px,${C.shadow}66 60px)`,opacity:.15}}/>
-              <div style={{maxWidth:700,margin:"0 auto",textAlign:"center",position:"relative",animation:"fadein .5s ease both"}}>
-                <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"#f5d06010",border:"1px solid #f5d06044",borderRadius:20,padding:"5px 18px",marginBottom:20}}>
+              <div style={{position:"absolute",inset:0,backgroundImage:`radial-gradient(ellipse at 15% 70%,${C.vine}16,transparent 46%),radial-gradient(ellipse at 85% 20%,${C.amber}14,transparent 46%)`}}/>
+              <div style={{position:"absolute",inset:0,backgroundImage:`repeating-linear-gradient(0deg,transparent,transparent 59px,${C.shadow}66 59px,${C.shadow}66 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,${C.shadow}66 59px,${C.shadow}66 60px)`,opacity:.22}}/>
+              {/* Faint drifting glyphs — the one asymmetric, non-centered
+                  element in an otherwise dead-center hero. Positions are
+                  deliberately off-balance (none mirrored), not decorative
+                  clutter: same ⬡ token glyph used everywhere else in the app. */}
+              <span aria-hidden="true" style={{position:"absolute",top:"12%",right:"8%",fontSize:34,color:C.amber,opacity:.1,animation:"drift 9s ease-in-out infinite"}}>⬡</span>
+              <span aria-hidden="true" style={{position:"absolute",bottom:"18%",left:"6%",fontSize:22,color:C.sprout,opacity:.08,animation:"drift 7s ease-in-out infinite 1.2s"}}>⬡</span>
+              <span aria-hidden="true" style={{position:"absolute",top:"55%",right:"22%",fontSize:16,color:C.sky,opacity:.09,animation:"drift 11s ease-in-out infinite .6s"}}>⬡</span>
+              <div style={{maxWidth:700,margin:"0 auto",textAlign:"center",position:"relative"}}>
+                <div className="vdx-stagger" style={{"--d":"0ms",display:"inline-flex",alignItems:"center",gap:8,background:"#f5d06010",border:"1px solid #f5d06044",borderRadius:20,padding:"5px 18px",marginBottom:20}}>
                   <span style={{fontSize:11}}>🌍</span>
                   <span style={{fontSize:7,fontFamily:"monospace",color:"#f5d060",letterSpacing:3}}>PROJECT SAVE HUMANITY — LIVE</span>
                 </div>
-                <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:"clamp(28px,5.5vw,50px)",fontWeight:900,lineHeight:1.15,marginBottom:18,color:C.parch,letterSpacing:-.5}}>
+                <h1 className="vdx-stagger" style={{"--d":"90ms",fontFamily:"'Playfair Display',serif",fontSize:"clamp(28px,5.5vw,50px)",fontWeight:900,lineHeight:1.15,marginBottom:18,color:C.parch,letterSpacing:-.5}}>
                   Truth verified by the many<br/>cannot be <span style={{color:C.amber,fontStyle:"italic"}}>buried</span> by the few.
                 </h1>
-                <p style={{color:C.dust,fontSize:13,lineHeight:1.9,maxWidth:540,margin:"0 auto 14px"}}>
+                <p className="vdx-stagger" style={{"--d":"170ms",color:C.dust,fontSize:13,lineHeight:1.9,maxWidth:540,margin:"0 auto 14px"}}>
                   A decentralized, peer-to-peer platform where <span style={{color:C.parch}}>experts, researchers, independent journalists, engineers, scientists, philosophers,</span> and everyday truth-seekers can publish freely — without being silenced, suppressed, or bought out by corporations, governments, or institutions.
                 </p>
-                <p style={{color:C.dust,fontSize:12,lineHeight:1.85,maxWidth:480,margin:"0 auto 28px"}}>
+                <p className="vdx-stagger" style={{"--d":"230ms",color:C.dust,fontSize:12,lineHeight:1.85,maxWidth:480,margin:"0 auto 28px"}}>
                   Part <span style={{color:C.amber}}>knowledge marketplace</span>, part <span style={{color:C.sky}}>credibility system</span>, part <span style={{color:C.sprout}}>decentralized social network</span>, and part <span style={{color:C.copper}}>blockchain-backed archive</span> of human progress.
                 </p>
-                <div style={{display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap",marginBottom:38}}>
+                <div className="vdx-stagger" style={{"--d":"300ms",display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap",marginBottom:38}}>
                   <button onClick={() => navigate("psh")}
                     style={{background:"#f5d06010",border:"1px solid #f5d06044",borderRadius:10,padding:"13px 16px",color:"#f5d060",fontSize:11,fontFamily:"monospace",cursor:"pointer",letterSpacing:1}}>
                     ★ SAVE HUMANITY
@@ -2747,7 +2795,7 @@ export default function Veridax() {
                     JOIN AS EXPERT →
                   </button>
                 </div>
-                <div style={{display:"flex",gap:0,justifyContent:"center",flexWrap:"wrap",background:C.bark,border:`1px solid ${C.shadow}`,borderRadius:14,padding:"15px",maxWidth:600,margin:"0 auto",position:"relative"}}>
+                <div className="vdx-stagger" style={{"--d":"380ms",display:"flex",gap:0,justifyContent:"center",flexWrap:"wrap",background:C.bark,border:`1px solid ${C.shadow}`,borderRadius:14,padding:"15px",maxWidth:600,margin:"0 auto",position:"relative"}}>
                   <div style={{position:"absolute",top:-9,left:"50%",transform:"translateX(-50%)",background:C.bark,padding:"0 8px",display:"flex",alignItems:"center",gap:5}}>
                     <span style={{fontSize:6,color:C.sprout,animation:"pulse 2s infinite"}}>●</span>
                     <span style={{fontSize:6,fontFamily:"monospace",color:C.dust,letterSpacing:2}}>LIVE</span>
@@ -2755,7 +2803,6 @@ export default function Veridax() {
                   {[
                     {l:"EXPERTS",   v:expertCount,             c:C.amber},
                     {l:"WORKS",     v:posts.length,            c:C.vine},
-                    {l:"NODES",     v:1,                       c:C.sky},
                     {l:"VALIDATIONS",v:totalValidations,       c:C.copper},
                     {l:"TOKENS",    v:tokens.length,           c:"#f5d060"},
                   ].map(({l,v,c},i,arr) => (
@@ -2769,7 +2816,7 @@ export default function Veridax() {
             </div>
 
             {/* Network */}
-            <div style={{padding:"20px 24px",borderBottom:`1px solid ${C.shadow}`,background:C.earth}}>
+            <div ref={netRef} className={`vdx-reveal${netInView ? " vdx-in" : ""}`} style={{padding:"20px 24px",borderBottom:`1px solid ${C.shadow}`,background:C.earth}}>
               <div style={{maxWidth:1100,margin:"0 auto"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
                   <span style={{fontSize:7,fontFamily:"monospace",color:C.dust,letterSpacing:2}}>LIVE P2P MESH — NO CENTRAL SERVER — NO KILL SWITCH</span>
@@ -3676,7 +3723,6 @@ export default function Veridax() {
         <div style={{borderTop:`1px solid ${C.shadow}`,borderBottom:`1px solid ${C.shadow}`,padding:"11px 24px"}}>
           <div style={{maxWidth:1160,margin:"0 auto",display:"flex",gap:0,flexWrap:"wrap",justifyContent:"center"}}>
             {[
-              {l:"NODES",       v:1,                c:C.sprout},
               {l:"EXPERTS",     v:expertCount,       c:C.amber},
               {l:"WORKS",       v:posts.length,      c:C.sky},
               {l:"VALIDATIONS", v:totalValidations,  c:C.copper},
