@@ -118,7 +118,7 @@ Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs
 | 1. Motion foundation + hero | done — commit `2e5069d` on `ui-redesign` |
 | 2. Discover/Market cards | done — commit `7485044` on `ui-redesign` |
 | 3. Modal/transition polish | done — commit `7c46181` on `ui-redesign` |
-| 4. Yggdrasil knowledge tree (new, not yet scoped in detail) | not started |
+| 4. Yggdrasil knowledge tree | done — commit `5cd9a22` on `ui-redesign` |
 
 ## Execution notes
 
