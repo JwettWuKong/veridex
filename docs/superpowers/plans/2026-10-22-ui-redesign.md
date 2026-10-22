@@ -95,6 +95,20 @@ Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs
 
 | Phase | Status |
 |---|---|
-| 1. Motion foundation + hero | in progress |
+| 1. Motion foundation + hero | done — commit `2e5069d` on `ui-redesign` |
 | 2. Discover/Market cards | not started |
 | 3. Modal/transition polish | not started |
+
+## Execution notes
+
+- Two of the three things D4 approved fixing turned out to be false
+  alarms on investigation, not real bugs — corrected rather than silently
+  fixed: (1) the suspected duplicate "NODES" stat label was a misread of
+  the screenshot at small font size, the labels were always distinct; (2)
+  nav items are real `<button>` elements with default keyboard focus — my
+  Playwright probe just used the wrong ARIA role (`link` instead of
+  `button`), not evidence of a real accessibility gap.
+- A genuinely real bug was found in its place during that same
+  investigation: the "NODES" stat itself was hardcoded to a literal `1`
+  with no real data model behind it, unlike every other number on that
+  row. Confirmed with the user and removed.
