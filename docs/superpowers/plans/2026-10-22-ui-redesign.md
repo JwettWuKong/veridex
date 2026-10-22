@@ -87,6 +87,26 @@ caught:
 
 **Blocked by:** Phase 1 (shared transition timing/easing constants).
 
+## Phase 4: Yggdrasil knowledge tree (decisions locked, detailed task breakdown not yet written)
+
+New idea proposed mid-redesign: replace the homepage's "90+ Knowledge
+Domains" grid with a tree visualization — each domain a branch, each real
+post in that domain a leaf. Leaf count driven by real per-category post
+counts, fitting the project's broader "no prop numbers" mission unusually
+well.
+
+| # | Decision | Chosen |
+|---|---|---|
+| D5 | Sequencing | Finish Phase 3 first (done), then scope this properly as its own phase rather than folding it into Phase 2/3 |
+| D6 | Replace or add | Tree **replaces** the grid, but every branch stays a real, labeled, keyboard-focusable, clickable element that filters Discover — same functional contract as today's buttons |
+| D7 | Sparse real data | Show it honestly bare — most of ~90 branches will have zero leaves right now (1 real post total), and that's correct, not a problem to hide |
+| D8 | Structure | Grouped: trunk → major limbs (the category groupings already implicit in `CATS`'s comments — Life Sciences, Physical Sciences, Earth & Environment, Engineering & Technology, etc.) → individual domain branches → leaves |
+
+**Not yet specified (fog, for this phase's own research/planning pass before building):**
+- Technical approach: Canvas (matching the existing `NetCanvas` precedent) vs. SVG (easier per-element accessibility/click-target semantics, since D6 requires every branch to be a real focusable element — may be the better fit for that specific requirement).
+- Exact visual grammar for a "leaf" and how many leaves before a branch visually "fills" (does it ever cap, or keep adding detail indefinitely as a category grows into the hundreds of posts?).
+- How ~8-10 major limbs plus ~90 branches actually lay out and stay legible/non-overlapping at both desktop and the ~400px mobile floor this app targets.
+
 ## What is not yet specified (fog, not a question)
 
 Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs. something else) isn't locked — it's a judgment call made during Phase 1 implementation, shown in the Phase 1 check-in screenshot for a quick thumbs up/down rather than pre-approved in the abstract.
@@ -97,7 +117,8 @@ Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs
 |---|---|
 | 1. Motion foundation + hero | done — commit `2e5069d` on `ui-redesign` |
 | 2. Discover/Market cards | done — commit `7485044` on `ui-redesign` |
-| 3. Modal/transition polish | not started |
+| 3. Modal/transition polish | done — commit `7c46181` on `ui-redesign` |
+| 4. Yggdrasil knowledge tree (new, not yet scoped in detail) | not started |
 
 ## Execution notes
 
