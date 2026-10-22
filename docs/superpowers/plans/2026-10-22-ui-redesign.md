@@ -96,7 +96,7 @@ Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs
 | Phase | Status |
 |---|---|
 | 1. Motion foundation + hero | done — commit `2e5069d` on `ui-redesign` |
-| 2. Discover/Market cards | not started |
+| 2. Discover/Market cards | done — commit `7485044` on `ui-redesign` |
 | 3. Modal/transition polish | not started |
 
 ## Execution notes
@@ -112,3 +112,15 @@ Exact visual treatment of the hero's "depth" element (radial glow vs. texture vs
   investigation: the "NODES" stat itself was hardcoded to a literal `1`
   with no real data model behind it, unlike every other number on that
   row. Confirmed with the user and removed.
+- Phase 2: two more planned items turned out to be non-issues on
+  investigation (PostCard already has a good bespoke hover treatment;
+  the "3-equal-columns" pattern doesn't exist anywhere in this
+  codebase — every grid already uses responsive auto-fill/minmax). A
+  real bug was found instead: the Phase-1/ui-interactivity universal
+  `:active{transform:scale(.97)}` rule silently never applied on any
+  element managing its own inline hover transform (like PostCard),
+  since inline styles always beat stylesheet rules regardless of
+  selector specificity — fixed with a scoped `!important`.
+- Footer has a 4-column link farm (Platform/Security/Network/Mission/
+  Documents) matching a generic pattern flagged in the original audit —
+  out of scope for Phases 1-3, noted for a possible future pass.
