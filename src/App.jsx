@@ -2919,7 +2919,7 @@ export default function Veridax() {
                   A decentralized, peer-to-peer platform where <span style={{color:C.parch}}>experts, researchers, independent journalists, engineers, scientists, philosophers,</span> and everyday truth-seekers can publish freely — without being silenced, suppressed, or bought out by corporations, governments, or institutions.
                 </p>
                 <p className="vdx-stagger" style={{"--d":"230ms",color:C.dust,fontSize:12,lineHeight:1.85,maxWidth:480,margin:"0 auto 28px"}}>
-                  Part <span style={{color:C.amber}}>knowledge marketplace</span>, part <span style={{color:C.sky}}>credibility system</span>, part <span style={{color:C.sprout}}>decentralized social network</span>, and part <span style={{color:C.copper}}>blockchain-backed archive</span> of human progress.
+                  Part <span style={{color:C.parch}}>knowledge marketplace</span>, part <span style={{color:C.parch}}>credibility system</span>, part <span style={{color:C.parch}}>decentralized social network</span>, and part <span style={{color:C.parch}}>blockchain-backed archive</span> of human progress.
                 </p>
                 <div className="vdx-stagger" style={{"--d":"300ms",display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap",marginBottom:38}}>
                   <button onClick={() => navigate("psh")}
